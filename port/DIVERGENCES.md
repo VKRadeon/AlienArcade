@@ -12,6 +12,9 @@ When you add another intentional mismatch, put a bullet here and a one-line
 
 - **SDL3** replaces Win16: window, renderer, audio stream, mouse/keyboard, no
   HWND / GDI / WaveOut / `SetTimer` callback.
+- **Windows builds** bind `port/app.ico` through `port/app.rc` and link with
+  `-mwindows`, so there is no console window behind the game. The resource
+  script uses the relative path `app.ico`, not a drive letter.
 - High-score file is `AARCADE.HI` under the SDL pref path
   (`alienarcade/AlienArcade/`), not the Windows directory.
 - Lists for all six rounds stay in memory; the original loaded one round at a
@@ -34,13 +37,16 @@ When you add another intentional mismatch, put a bullet here and a one-line
 
 ## Original quirks kept
 
-- Select screen: clicking a game **icon** does nothing; only the name / hit
-  targets start a round (matches original).
 - Clear-scores confirm: Enter means **No** (default button was No).
 - Hit-test nesting and related TickScene shapes match `src/scene.c`.
 
 ## Port hardenings
 
+- Select screen: the whole card rectangle (`k_games[]` `bx/by/bw/bh`) is the
+  hit target, so clicking the animated icon, the label area, or blank card
+  space also starts the round. The original card was a user item whose anim
+  child window swallowed icon clicks, so only the rest of the card worked.
+  Press and release must still land on the same card (`TrackUserButton`).
 - Typed high-score names drop `=` and `;` so they cannot break the `.HI` value
   format (original allowed them and could corrupt the file).
 - Abort → scores board loads that round’s real lists. The original only set
@@ -50,13 +56,19 @@ When you add another intentional mismatch, put a bullet here and a one-line
 
 - Full-frame repaint each frame instead of dirty rectangles (same visible
   result for gameplay).
+- `F11` / `Alt+Enter` toggles fullscreen, and
+  `SDL_LOGICAL_PRESENTATION_LETTERBOX` keeps the 640×480 canvas at 4:3 in any
+  window size. The original opened a borderless popup the size of the desktop
+  and refused screens smaller than 512×342.
 - Dialogs use the game font and simple SDL chrome, not the system dialog look.
 - Colour banks only; the mono / `g_fColor == 0` branches are not ported.
 - No software game cursor; the OS cursor is used.
-- Text uses Liberation Sans via FreeType at 9/12 px em height (SDL debug font
-  if no TTF is found), not Win16 raster `Helv`. Glyph widths and ascent differ
-  slightly, so centring / wrap can shift by a pixel or two. No kerning;
-  glyphs outside ASCII 32–126 render as `?`.
+- Text uses Liberation Sans via FreeType at 9/12 px em height, or the Windows
+  system fonts `C:/Windows/Fonts/arial.ttf` / `arialbd.ttf` when Liberation
+  Sans is missing (`SDL_RenderDebugText` if neither loads). That replaces Win16
+  raster `Helv`. Glyph widths and ascent differ slightly, so centring / wrap
+  can shift by a pixel or two. No kerning; glyphs outside ASCII 32–126 render
+  as `?`.
 
 ## Pictures / PPIC
 

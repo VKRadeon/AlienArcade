@@ -30,6 +30,18 @@ if(NOT SDL3_FOUND)
 endif()
 
 add_executable(alienarcade
-    src/main.c src/pic.c src/select.c src/play.c src/scene.c src/sound.c src/text.c src/between.c src/scores.c src/intro.c src/round1.c src/round2.c src/round3.c src/round4.c src/round5.c src/round6.c)
+    src/main.c
+    src/pic.c src/select.c src/play.c src/scene.c src/sound.c src/text.c src/between.c src/scores.c src/intro.c src/round1.c src/round2.c src/round3.c src/round4.c src/round5.c src/round6.c)
 target_link_libraries(alienarcade PRIVATE SDL3::SDL3 Freetype::Freetype)
 target_compile_options(alienarcade PRIVATE -Wall -Wextra -Wpedantic)
+
+if(WIN32)
+    # Windows-only: bind port/app.ico (1 ICON "app.ico", relative to this
+    # directory). Other platforms have no RC compiler, so the script is not
+    # part of their build.
+    target_sources(alienarcade PRIVATE app.rc)
+endif()
+
+if(MINGW)
+    target_link_options(alienarcade PRIVATE -mwindows)
+endif()
