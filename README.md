@@ -2,8 +2,10 @@
 
 ![Alien Arcade](cover.jpg)
 
-> **Note:** This is a Windows-focused fork of [Alien12452/AlienArcade](https://github.com/Alien12452/AlienArcade), adding quality-of-life improvements for the SDL3 port on 
-Windows (fullscreen toggle, full-card clickable hitboxes, Windows system font fallback, custom application icon, and a window-only MinGW build without a background console).
+> **Note:** This is a Windows-focused fork of [Alien12452/AlienArcade](https://github.com/Alien12452/AlienArcade), adding quality-of-life improvements for the SDL3 port on Windows (fullscreen toggle, full-card clickable hitboxes, Windows system font fallback, custom application icon, and a window-only MinGW build without a background console).
+>
+> **Original Game Assets Required:** Due to copyright, no original game graphics, audio, or scripts are included in this repository or prebuilt releases. To run the port, you must supply your own copy of *Alien Arcade* (1994) and extract its resources into `build/res/` using `python tools/extract_res.py`.
+
 
 A matching decompilation of *Alien Arcade* (Robert Cavey and Sean Callahan,
 1994, KidSoft), a 16-bit Windows 3.x game. The C in `src/` is shaped so
