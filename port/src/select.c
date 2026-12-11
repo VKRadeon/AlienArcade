@@ -520,7 +520,8 @@ static int in_rect(float x, float y, int left, int top, int w, int h)
            x < (float)(left + w) && y < (float)(top + h);
 }
 
-/* PlayDlgProc hit regions: card body (not icon) → 1..6; strip → -1; else 0. */
+/* PlayDlgProc hit regions, widened: the whole card rectangle (animated icon,
+   label and blank space) → 1..6; strip → -1; else 0. */
 static int hit_result(const Select *screen, float x, float y)
 {
     int i;
@@ -532,8 +533,6 @@ static int hit_result(const Select *screen, float x, float y)
     for (i = 0; i < 6; i++) {
         const Game *g = &k_games[i];
 
-        if (in_rect(x, y, lx + g->ix, ly + g->iy, g->iw, g->ih))
-            return 0;
         if (in_rect(x, y, lx + g->bx, ly + g->by, g->bw, g->bh))
             return i + 1;
     }

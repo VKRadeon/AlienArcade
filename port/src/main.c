@@ -297,7 +297,7 @@ int main(int argc, char **argv)
         return 1;
     }
     SDL_SetRenderLogicalPresentation(renderer, GAME_W, GAME_H,
-                                     SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+                                     SDL_LOGICAL_PRESENTATION_LETTERBOX);
     text_open(renderer);
     SDL_SetRenderVSync(renderer, 1);
 
@@ -332,6 +332,7 @@ int main(int argc, char **argv)
         SDL_Event event;
 
         while (SDL_PollEvent(&event)) {
+            SDL_ConvertEventToRenderCoordinates(renderer, &event);
             /* orig: SC_CLOSE → command 101 (0002:0179) while a game is up */
             if (event.type == SDL_EVENT_QUIT) {
                 if (ending == 0 && round != 0 && rounds[round - 1] && confirm == 0)
@@ -344,6 +345,15 @@ int main(int argc, char **argv)
                      event.key.key == SDLK_BACKSPACE)
                 scores_backspace(scores);
             else if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
+                /* port: F11 / Alt+Enter toggles fullscreen; the 640x480 logical
+                   canvas stays letterboxed (SDL_LOGICAL_PRESENTATION_LETTERBOX). */
+                if (event.key.key == SDLK_F11 ||
+                    (event.key.key == SDLK_RETURN && (event.key.mod & SDL_KMOD_ALT))) {
+                    SDL_WindowFlags flags = SDL_GetWindowFlags(window);
+
+                    SDL_SetWindowFullscreen(window, !(flags & SDL_WINDOW_FULLSCREEN));
+                    continue;
+                }
                 /* Accel tables 1–3 (AARCADE.RC) + MsgHookProc (0005:04A8):
                    table 1 = live play (incl. Ctrl+0..9 volume); table 2 = Q only
                    in other dialogs; table 3 = pause (Q / Esc / A). */
@@ -474,7 +484,7 @@ int main(int argc, char **argv)
                 float x = 0;
                 float y = 0;
 
-                SDL_RenderCoordinatesFromWindow(renderer, event.button.x, event.button.y, &x, &y);
+                x = event.button.x; y = event.button.y;
                 if (opening)
                     intro_press(opening, x, y);
                 else if (confirm == 3 || confirm == 4) {
@@ -545,7 +555,7 @@ int main(int argc, char **argv)
                 float x = 0;
                 float y = 0;
 
-                SDL_RenderCoordinatesFromWindow(renderer, event.button.x, event.button.y, &x, &y);
+                x = event.button.x; y = event.button.y;
                 if (opening) {
                     if (intro_release(opening, x, y) == 1) {
                         intro_free(opening);
@@ -585,7 +595,7 @@ int main(int argc, char **argv)
                 float x = 0;
                 float y = 0;
 
-                SDL_RenderCoordinatesFromWindow(renderer, event.motion.x, event.motion.y, &x, &y);
+                x = event.motion.x; y = event.motion.y;
                 play_pointer(rounds[round - 1], x, y);
             }
         }
@@ -616,8 +626,7 @@ int main(int argc, char **argv)
 
             SDL_MouseButtonFlags buttons = SDL_GetMouseState(&mx, &my);
 
-            SDL_RenderCoordinatesFromWindow(renderer, mx, my, &x, &y);
-            play_pointer(rounds[round - 1], x, y);
+            /* pointer updated via motion event */
             if (!play_paused(rounds[round - 1]))
                 play_button(rounds[round - 1],
                             (buttons & (SDL_BUTTON_MASK(SDL_BUTTON_LEFT) |

@@ -3,7 +3,8 @@
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
-/* Port-only FreeType path (Liberation Sans → SDL textures). Matching:
+/* Port-only FreeType path (Liberation Sans, then the Windows system Arial
+   faces → SDL textures). Matching:
    CreateGameFont (000A:0AE0)          sizes 9/12, bold / regular
    TextOutPascal (000A:0D20)           text_draw (callers use baseline via ascent)
    GetTextExtentPascal (000A:0D51)     text_width
@@ -33,12 +34,12 @@ static const char *k_path[2][3] = {
     {
         "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Regular.ttf",
         "/usr/share/fonts/liberation/LiberationSans-Regular.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+        "C:/Windows/Fonts/arial.ttf"
     },
     {
         "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf",
         "/usr/share/fonts/liberation/LiberationSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+        "C:/Windows/Fonts/arialbd.ttf"
     }
 };
 
