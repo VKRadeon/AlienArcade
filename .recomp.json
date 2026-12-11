@@ -1,0 +1,17 @@
+{
+  "$schema": "https://recomp.fyi",
+  "game": "Alien Arcade",
+  "system": "PC (Windows)",
+  "type": ["decomp", "port"],
+  "project": "Alien Arcade (Windows SDL3 Port)",
+  "status": "released",
+  "targets": ["Windows", "Linux"],
+  "approach": "Byte-matching 16-bit Win3.x decompilation with native SDL3 + FreeType port",
+  "maintainers": [
+    {
+      "name": "VKRadeon",
+      "link": "https://github.com"
+    }
+  ],
+  "notes": "Windows-focused fork of Alien12452/AlienArcade with fullscreen toggle (F11/Alt+Enter), full-card mini-game hitboxes, Windows system font fallback, custom UFO icon, and prebuilt Windows x64 binaries. Requires assets extracted from your own copy of the original 1994 game."
+}
