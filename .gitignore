@@ -5,6 +5,19 @@
 /orig/*
 !/orig/SHA256SUMS
 
+# Local build helpers and scratch output (not part of the project)
+/build.bat
+out.txt
+*.tmp
+*.log
+
+# Windows/MinGW port: local FreeType source and build trees
+/freetype-src/
+/ft.tar.gz
+/port/freetype-build/
+/port/freetype-install/
+
+# Build trees and tool caches
 /build/
 /port/build/
 /ghidra/
@@ -12,8 +25,17 @@
 /.vscode/
 .DS_Store
 __pycache__/
+
+# Compiled objects, resources and binaries. Both cases are listed because
+# Linux matches case-sensitively while Windows does not. cover.jpg is artwork
+# and stays committed, so nothing here matches it.
 *.OBJ
 *.obj
 *.MAP
-*.EXE
+*.map
 *.RES
+*.res
+*.exe
+*.EXE
+*.dll
+*.DLL

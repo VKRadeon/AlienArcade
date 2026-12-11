@@ -1,5 +1,10 @@
 # Alien Arcade decompilation
 
+![Alien Arcade](cover.jpg)
+
+> **Note:** This is a Windows-focused fork of [Alien12452/AlienArcade](https://github.com/Alien12452/AlienArcade), adding quality-of-life improvements for the SDL3 port on 
+Windows (fullscreen toggle, full-card clickable hitboxes, Windows system font fallback, custom application icon, and a window-only MinGW build without a background console).
+
 A matching decompilation of *Alien Arcade* (Robert Cavey and Sean Callahan,
 1994, KidSoft), a 16-bit Windows 3.x game. The C in `src/` is shaped so
 Borland C++ 3.1 rebuilds the original `AARCADE.EXE` byte-for-byte. A separate
@@ -35,16 +40,18 @@ Do not publish `orig/`, `bin/`, extracted `build/res/`, or a rebuilt
 
 | Path | Contents |
 |---|---|
+| `cover.jpg` | Cover artwork shown above (committed). |
 | `bin/`, `AlienArcade.bin/.cue` | Original install files (not committed). |
 | `orig/` | Expanded originals; only `SHA256SUMS` is committed. |
 | `src/` | Matching source with `// FUNCTION:` / `// GLOBAL:` annotations. |
 | `docs/progress.json` | Match inventory written by `necmp.py` for ByteMatch. |
 | `docs/MATCHING.md` | Borland codegen notes for keeping a byte match. |
 | `docs/GLOSSARY.md` | Game vocabulary used for function and global names. |
-| `port/` | SDL3 reimplementation (does not compile `src/`). |
+| `port/` | SDL3 reimplementation (does not compile `src/`): `CMakeLists.txt`, `src/`, `app.ico`, `app.rc`, `DIVERGENCES.md`. |
+| `freetype-src/`, `port/freetype-build/`, `port/freetype-install/` | Local FreeType source and build for the Windows port (not committed). |
 | `src/aarcade.def` | Module definition for the original NE header and exports. |
 | `tools/` | NE parser, explorer, comparator, build and Ghidra sync. |
-| `build/` | Rebuilt `AARCADE.EXE` and map (not committed). |
+| `build/` | Rebuilt `AARCADE.EXE` and map; extracted `build/res/` assets (not committed). |
 | `bin/BCPP31/` | Borland C++ 3.1 (not committed). |
 | `bin/ghidra/` | GhidraMCP plugin and bridge (not committed). |
 | `ghidra/` | Ghidra project with `AARCADE.EXE` imported (not committed). |
@@ -266,7 +273,8 @@ not load that library and its code is not decompiled.
 
 `port/` is a separate SDL3 program. Matching sources stay in `src/` as the
 specification for behavior; `tools/build.py` does not compile anything under
-`port/`. All six rounds are playable when assets are present.
+`port/`. All six rounds are playable when assets are present, on Linux and on
+Windows.
 
 When changing the port, treat `src/` as law: find the matching function first,
 prefer a close transcription, and mark clear correspondences with
@@ -276,7 +284,62 @@ used by `necmp.py`.
 
 Needs CMake, FreeType, and an SDL3 install (or CMake will fetch SDL 3.4.18).
 Extract resources first (`tools/extract_res.py`) so `build/res/` exists for
-the full UI.
+the full UI. Intentional differences from the original are listed in
+[`port/DIVERGENCES.md`](port/DIVERGENCES.md).
+
+### Windows port features
+
+- **Fullscreen toggle.** `F11` or `Alt+Enter` switches between windowed and
+  fullscreen (`port/src/main.c`). The renderer keeps a 640×480 logical canvas
+  with `SDL_LOGICAL_PRESENTATION_LETTERBOX`, so any window size or display mode
+  keeps the 4:3 picture and letterboxes the margins instead of stretching it.
+- **Full-card selection hitboxes.** Every card body in `port/src/select.c`
+  (`k_games[]`) is a click target, so pressing the animated icon, the label
+  area, or any blank part of a card starts that round; press and release still
+  have to land on the same card, like the original tracking. The two scrolling
+  strips still open the high-score board.
+- **Windows system fonts.** `port/src/text.c` tries Liberation Sans first and
+  falls back to `C:/Windows/Fonts/arial.ttf` and `arialbd.ttf`, so Windows
+  builds get real 9/12 px glyphs without bundling a font; if no font is found
+  it degrades to `SDL_RenderDebugText`.
+- **Custom UFO icon.** `port/app.ico` is bound by the portable resource script
+  `port/app.rc` (`1 ICON "app.ico"`, relative to `port/`), and MinGW links with
+  `-mwindows`, so the result is a windowed `alienarcade.exe` with the icon and
+  no console window.
+
+### Build on Windows (MinGW + CMake)
+
+Run these from the repository root in a shell where `gcc` and `cmake` are on
+`PATH`:
+
+1. Build a static FreeType into `port\freetype-install` (once; skip if you
+   already have a FreeType install and point step 2 at it instead):
+   ```bat
+   curl -L -o ft.tar.gz https://github.com/freetype/freetype/archive/refs/tags/VER-2-13-3.tar.gz
+   tar -xzf ft.tar.gz
+   ren freetype-VER-2-13-3 freetype-src
+   cmake -S freetype-src -B port\freetype-build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BZIP2=ON -DFT_DISABLE_BROTLI=ON -DFT_DISABLE_PNG=ON -DFT_DISABLE_ZLIB=ON
+   cmake --build port\freetype-build -j
+   cmake --install port\freetype-build --prefix port\freetype-install
+   ```
+2. Configure and build the game:
+   ```bat
+   cmake -S port -B port\build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="%CD%\port\freetype-install"
+   cmake --build port\build -j
+   ```
+3. Copy the SDL3 DLL that the `FetchContent` build produced next to the
+   executable (skip this if you used a system SDL3), then run it:
+   ```bat
+   copy port\build\_deps\sdl3-build\SDL3.dll port\build\
+   port\build\alienarcade.exe
+   ```
+
+`alienarcade.exe` looks for `build/res` upwards from the working directory and
+from its own directory, so it can be started from inside the checkout.
+Everything under `freetype-src\`, `port\freetype-build\`, `port\freetype-install\`
+and `port\build\` is local output and is git-ignored, as is `build.bat`.
+
+### Build on Linux
 
 ```sh
 cmake -S port -B port/build
